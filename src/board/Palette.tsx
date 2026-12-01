@@ -19,7 +19,7 @@ export function Palette({ kinds, remaining, showCost, onAdd }: Props) {
   return (
     <aside className="palette">
       <h3>{t(ui.palette_title)}</h3>
-      <p className="muted small">{t(ui.palette_hint)}</p>
+      <p className="muted small">{kinds.length ? t(ui.palette_hint) : t(ui.palette_none)}</p>
       {kinds.map((kind) => {
         const left = remaining?.[kind];
         const disabled = left !== undefined && left <= 0;

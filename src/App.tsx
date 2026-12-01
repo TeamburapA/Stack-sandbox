@@ -1,57 +1,39 @@
-import { useState } from 'react';
-import { LanguageProvider } from './i18n/LanguageContext';
+import { HashRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { LanguageProvider, useT } from './i18n/LanguageContext';
 import { LanguageToggle } from './i18n/LanguageToggle';
-import { Simulator } from './board/Simulator';
-import { useSimulation, type Speed } from './board/useSimulation';
-import { defaultConfig } from './engine/defaults';
-import type { NodeKind, SimGraph } from './engine/types';
+import { ui } from './i18n/ui';
+import { HomePage } from './pages/HomePage';
+import { LevelRoute } from './pages/LevelPage';
+import { SandboxPage } from './pages/SandboxPage';
+import { ProgressProvider } from './progress/useProgress';
 import './styles.css';
 
-// Temporary sandbox preview (replaced by real pages in Task 14).
-const START: SimGraph = {
-  nodes: [
-    { id: 'users', config: defaultConfig('users') },
-    { id: 'server', config: defaultConfig('server') },
-    { id: 'db', config: defaultConfig('database') },
-  ],
-  edges: [
-    { id: 'users-server', from: 'users', to: 'server' },
-    { id: 'server-db', from: 'server', to: 'db' },
-  ],
-};
-const KINDS: NodeKind[] = ['users', 'loadBalancer', 'server', 'cache', 'database'];
-
-function Preview() {
-  const [graph, setGraph] = useState(START);
-  const [running, setRunning] = useState(false);
-  const [speed, setSpeed] = useState<Speed>(1);
-  const sim = useSimulation(graph, { running, speed });
+function TopBar() {
+  const t = useT();
   return (
-    <div style={{ padding: 16 }}>
+    <header className="top-bar">
+      <Link to="/" className="brand" aria-label={`${t(ui.nav_home)} — ${t(ui.appName)}`}>
+        <span aria-hidden>🌐</span> {t(ui.appName)}
+      </Link>
       <LanguageToggle />
-      <Simulator
-        graph={graph}
-        onGraphChange={setGraph}
-        initialPositions={{ users: { x: 0, y: 100 }, server: { x: 320, y: 100 }, db: { x: 640, y: 100 } }}
-        lockedNodeIds={[]}
-        paletteKinds={KINDS}
-        rules={{ all: true, traffic: true, cacheSize: true }}
-        showCost={false}
-        snapshot={sim.snapshot}
-        running={running}
-        onRunningChange={setRunning}
-        speed={speed}
-        onSpeedChange={setSpeed}
-        onReset={sim.reset}
-      />
-    </div>
+    </header>
   );
 }
 
 export default function App() {
   return (
     <LanguageProvider>
-      <Preview />
+      <ProgressProvider>
+        <HashRouter>
+          <TopBar />
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/level/:id" element={<LevelRoute />} />
+            <Route path="/sandbox" element={<SandboxPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </HashRouter>
+      </ProgressProvider>
     </LanguageProvider>
   );
 }

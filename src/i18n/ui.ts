@@ -153,6 +153,56 @@ export const ui = {
   },
   zoom_noData: { en: 'Run the simulation to see live numbers.', th: 'กดเริ่มการจำลองเพื่อดูตัวเลขสด' },
 
+  nav_home: { en: 'Home', th: 'หน้าแรก' },
+  home_tagline: {
+    en: 'See how a website works behind the scenes — follow a single request through the code, then watch thousands of visitors push a system until it breaks.',
+    th: 'ดูว่าเว็บทำงานเบื้องหลังยังไง เริ่มจากตามดูคำขอเดียววิ่งผ่านโค้ด แล้วดูคนเป็นพันๆ เข้ามาพร้อมกันจนระบบรับไม่ไหว',
+  },
+  home_start: { en: 'New here? Start here → Level {n}', th: 'เพิ่งเคยเล่น? เริ่มตรงนี้ → ด่าน {n}' },
+  home_continue: { en: 'Continue → Level {n}', th: 'เล่นต่อ → ด่าน {n}' },
+  home_allDone: {
+    en: 'You have been through every level. Try your own designs in the Sandbox!',
+    th: 'คุณผ่านครบทุกด่านแล้ว ลองออกแบบระบบเองใน Sandbox ได้เลย!',
+  },
+  home_part1: { en: 'Part 1 · Inside a server (MVC)', th: 'ส่วนที่ 1 · ข้างในเซิร์ฟเวอร์ (MVC)' },
+  home_part2: { en: 'Part 2 · When traffic grows', th: 'ส่วนที่ 2 · เมื่อคนเข้าเว็บเยอะขึ้น' },
+  home_level: { en: 'Level {n}', th: 'ด่าน {n}' },
+  home_sandbox: { en: 'Sandbox', th: 'Sandbox' },
+  home_sandboxDesc: {
+    en: 'Free play: build any system you like and throw traffic at it.',
+    th: 'เล่นอิสระ: ต่อระบบแบบไหนก็ได้ แล้วลองปล่อยคนเข้าไปดู',
+  },
+  home_sandboxLocked: { en: 'Unlocks after level 4', th: 'ปลดล็อกหลังผ่านด่าน 4' },
+  home_skipAll: { en: 'Skip all lessons → Go to Sandbox', th: 'ข้ามบทเรียนทั้งหมด → ไป Sandbox' },
+  home_skipAllHint: {
+    en: 'Already know this? Unlock everything and play freely. You can still come back to any level.',
+    th: 'รู้เรื่องพวกนี้แล้ว? ปลดล็อกทุกอย่างแล้วเล่นอิสระได้เลย ยังกลับมาเล่นด่านไหนก็ได้',
+  },
+  state_completed: { en: 'completed', th: 'ผ่านแล้ว' },
+  state_skipped: { en: 'skipped', th: 'ข้ามไว้' },
+  state_open: { en: 'not played yet', th: 'ยังไม่ได้เล่น' },
+  state_locked: { en: 'locked', th: 'ล็อกอยู่' },
+
+  level_skip: { en: 'Skip this level ⏭', th: 'ข้ามด่านนี้ ⏭' },
+  level_next: { en: 'Next level →', th: 'ด่านถัดไป →' },
+  level_toSandbox: { en: 'Go to the Sandbox →', th: 'ไปที่ Sandbox →' },
+  level_done: { en: 'Level complete! 🎉', th: 'ผ่านด่านแล้ว! 🎉' },
+  level_goal: { en: 'Goal', th: 'เป้าหมาย' },
+  level_hint: { en: 'Need a hint?', th: 'ขอคำใบ้' },
+  level_moreHint: { en: 'Another hint', th: 'ขอคำใบ้อีก' },
+  level_progress: { en: 'Goal progress', th: 'ความคืบหน้า' },
+  level_success: { en: 'You did it! 🎉 Answer a quick question to finish.', th: 'ทำได้แล้ว! 🎉 ตอบคำถามสั้นๆ อีกนิดเพื่อจบด่าน' },
+  level_failed: {
+    en: 'Too many errors during the sale. Change your setup and press ↺ Reset to try again.',
+    th: 'ช่วงแฟลชเซลมี error เยอะเกินไป ลองปรับระบบแล้วกด ↺ เริ่มใหม่ เพื่อลองอีกครั้ง',
+  },
+  palette_none: { en: 'No new parts in this level.', th: 'ด่านนี้ไม่มีชิ้นส่วนให้เพิ่ม' },
+  sandbox_title: { en: 'Sandbox', th: 'Sandbox (เล่นอิสระ)' },
+  sandbox_intro: {
+    en: 'Build any system: drag parts in, connect them left to right, click a part to change its settings, then press ▶ Run. Double-click a server to look inside.',
+    th: 'ต่อระบบแบบไหนก็ได้: ลากชิ้นส่วนมาวาง ต่อเส้นจากซ้ายไปขวา คลิกที่ชิ้นส่วนเพื่อปรับค่า แล้วกด ▶ เริ่ม ดับเบิลคลิกที่เซิร์ฟเวอร์เพื่อดูข้างใน',
+  },
+
   warning_noUsers: {
     en: 'There are no Users yet. Add Users so traffic has somewhere to come from.',
     th: 'ยังไม่มีผู้ใช้ (Users) ลองเพิ่มผู้ใช้เพื่อให้มีคนเข้าเว็บ',
