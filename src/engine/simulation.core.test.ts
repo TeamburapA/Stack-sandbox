@@ -47,6 +47,11 @@ test('server with no database rejects', () => {
   expect(total.rej).toBeGreaterThan(0);
 });
 
+test('users node shows ok while sending traffic', () => {
+  const { snap } = run(basic(100), 3_000);
+  expect(snap.nodes.n0.status).toBe('ok');
+});
+
 test('users with no edge emits nothing', () => {
   const { snap } = run(chain(cfg('users', { rps: 50 })), 3_000);
   expect(snap.history.every((s) => s.arrived === 0)).toBe(true);

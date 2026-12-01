@@ -399,6 +399,7 @@ function tick(sim: Simulation) {
       node.acc -= 1;
       const req: Req = { born: sim.timeMs, write: sim.rng() >= node.config.readRatio, done: false, jobs: [] };
       sim.win.arrived++;
+      node.secFlow++;
       sim.live.push(req);
       const edge = node.out[node.rr++ % node.out.length];
       dispatch(sim, req, edge, null);
