@@ -1,0 +1,116 @@
+.mvc-player {
+  display: grid;
+  gap: 16px;
+}
+
+.mvc-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding-bottom: 72px;
+}
+
+.mvc-station {
+  border: 2px solid var(--line, #d7dce5);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+  background: var(--card, #fff);
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.mvc-station[data-active='true'] {
+  border-color: var(--accent, #3b6ef5);
+  background: var(--accent-soft, #eef3ff);
+}
+
+.mvc-station-name {
+  font-weight: 600;
+}
+
+.mvc-station-hint {
+  font-size: 0.8rem;
+  color: var(--muted, #667085);
+}
+
+.mvc-envelope {
+  position: absolute;
+  bottom: 8px;
+  left: calc(var(--pos) * (100% + 8px) / 5);
+  width: calc((100% - 32px) / 5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #fff8e1;
+  border: 1px solid #f0d58a;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
+  transition: left 0.6s ease;
+  font-size: 0.78rem;
+  word-break: break-word;
+  text-align: center;
+}
+
+.mvc-envelope-icon {
+  font-size: 1.2rem;
+}
+
+.mvc-bubble {
+  border-radius: 14px;
+  padding: 12px 16px;
+  background: var(--card, #fff);
+  border: 1px solid var(--line, #d7dce5);
+}
+
+.mvc-bubble p {
+  margin: 4px 0 0;
+  line-height: 1.6;
+}
+
+.mvc-step-no {
+  font-size: 0.8rem;
+  color: var(--muted, #667085);
+}
+
+.mvc-controls,
+.mvc-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.mvc-code-toggle {
+  margin-left: auto;
+}
+
+.mvc-code {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: #1e2330;
+  color: #dfe3ec;
+  font-size: 0.85rem;
+  overflow-x: auto;
+}
+
+.mvc-code div {
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.mvc-code div[data-active='true'] {
+  background: #3b4a7a;
+  outline: 1px solid #7d95e8;
+}
+
+.mvc-code-comment {
+  color: #8fd19e;
+}
+
+.mvc-compact .mvc-track {
+  padding-bottom: 64px;
+}

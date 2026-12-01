@@ -4,6 +4,26 @@ import type { L10n } from './types';
 export const ui = {
   appName: { en: 'Web Architecture Simulator', th: 'จำลองการทำงานของเว็บ' },
 
+  station_browser: { en: 'Browser', th: 'เบราว์เซอร์ (Browser)' },
+  station_controller: { en: 'Controller', th: 'ตัวรับเรื่อง (Controller)' },
+  station_model: { en: 'Model', th: 'ตัวจัดการข้อมูล (Model)' },
+  station_database: { en: 'Database', th: 'ฐานข้อมูล (Database)' },
+  station_view: { en: 'View', th: 'ตัวจัดหน้าเว็บ (View)' },
+  stationHint_browser: { en: 'the customer', th: 'ลูกค้า' },
+  stationHint_controller: { en: 'takes the order', th: 'พนักงานรับออเดอร์' },
+  stationHint_model: { en: 'fetches from the storeroom', th: 'คนไปหยิบของในคลัง' },
+  stationHint_database: { en: 'the storeroom', th: 'คลังสินค้า' },
+  stationHint_view: { en: 'plates the dish', th: 'คนจัดจาน' },
+  player_back: { en: '◀ Back', th: '◀ ย้อน' },
+  player_next: { en: 'Next ▶', th: 'ต่อไป ▶' },
+  player_auto: { en: '⏩ Auto-play', th: '⏩ เล่นอัตโนมัติ' },
+  player_pause: { en: '⏸ Pause', th: '⏸ หยุด' },
+  player_showCode: { en: 'Show code', th: 'ดูโค้ด' },
+  player_hideCode: { en: 'Hide code', th: 'ซ่อนโค้ด' },
+  player_go: { en: 'Go', th: 'ไป' },
+  player_envelope: { en: 'Envelope', th: 'ซองจดหมาย' },
+  player_step: { en: 'Step {n}', th: 'ขั้นที่ {n}' },
+
   warning_noUsers: {
     en: 'There are no Users yet. Add Users so traffic has somewhere to come from.',
     th: 'ยังไม่มีผู้ใช้ (Users) ลองเพิ่มผู้ใช้เพื่อให้มีคนเข้าเว็บ',
