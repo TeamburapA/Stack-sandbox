@@ -81,12 +81,14 @@ export function MvcPlayer({ scenario, state, onChange, autoPlay = false, loop = 
         <p>{renderText(t(step.explanation), state.input)}</p>
       </div>
 
-      {state.awaitingInput && scenario.branch && (
+      {scenario.branch && (state.awaitingInput || step.id === scenario.branch.afterStep) && (
         <form
           className="mvc-input"
           onSubmit={(e) => {
             e.preventDefault();
-            onChange(submitInput(state, scenario, input));
+            if (!input.trim()) return;
+            const ready = state.awaitingInput ? state : next(state, scenario);
+            onChange(submitInput(ready, scenario, input));
             setInput('');
           }}
         >
