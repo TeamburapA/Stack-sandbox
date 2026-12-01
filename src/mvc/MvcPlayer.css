@@ -88,6 +88,8 @@
 }
 
 .mvc-code {
+  max-height: 300px;
+  overflow-y: auto;
   margin: 0;
   padding: 12px;
   border-radius: 10px;

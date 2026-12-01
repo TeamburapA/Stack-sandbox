@@ -80,7 +80,7 @@ export function HomePage() {
       <section className="skip-all">
         <button
           type="button"
-          className="primary"
+          className="skip-all-btn"
           onClick={() => {
             skipAllLessons();
             navigate('/sandbox');

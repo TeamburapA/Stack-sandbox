@@ -131,8 +131,15 @@ a.level-card:hover {
 }
 
 .skip-all {
-  padding-top: 8px;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
+}
+
+.skip-all-btn {
+  padding: 10px 18px;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 /* ---------- level ---------- */

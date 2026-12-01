@@ -51,6 +51,14 @@ export function MvcPlayer({ scenario, state, onChange, autoPlay = false, loop = 
     return () => clearInterval(id);
   }, [auto, loop, scenario]);
 
+  // Keep the highlighted code line visible inside the code box.
+  const codeRef = useRef<HTMLPreElement>(null);
+  useEffect(() => {
+    const box = codeRef.current;
+    const line = box?.querySelector<HTMLElement>('[data-active="true"]');
+    if (box && line) box.scrollTop = Math.max(0, line.offsetTop - box.clientHeight / 3);
+  }, [step.id, showCode]);
+
   const finishedRef = useRef(false);
   useEffect(() => {
     if (finished && !finishedRef.current) onFinished?.();
@@ -115,7 +123,7 @@ export function MvcPlayer({ scenario, state, onChange, autoPlay = false, loop = 
             </button>
           </div>
           {showCode && (
-            <pre className="mvc-code">
+            <pre className="mvc-code" ref={codeRef}>
               {scenario.code.map((line, i) => (
                 <div key={i} data-line={i} data-active={step.codeLines.includes(i)}>
                   <span className="mvc-code-text">{line.code}</span>
