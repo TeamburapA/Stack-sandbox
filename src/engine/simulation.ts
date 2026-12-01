@@ -1,4 +1,5 @@
-import { HISTORY_SECONDS, REQUEST_TIMEOUT_MS, TICK_MS } from './defaults';
+import { CRASH_AFTER_MS, DOWNTIME_MS, HISTORY_SECONDS, REQUEST_TIMEOUT_MS, TICK_MS } from './defaults';
+import { hitRate } from './cache';
 import { createRng } from './rng';
 import { rateAt } from './traffic';
 import type {
@@ -32,6 +33,8 @@ interface Job {
   ownMs: number;
   waitMs: number;
   waitStart: number;
+  /** Tick in which the current phase began; a phase does not progress in its first tick. */
+  since: number;
   dead: boolean;
 }
 
@@ -46,6 +49,12 @@ interface NodeRt {
   queueCount: number;
   // users
   acc: number;
+  // crash state (server/database)
+  downUntil: number;
+  fullSince: number | null;
+  lastFullAt: number;
+  // cache
+  readsSeen: number;
   // per-second stats (current window)
   secOwn: number;
   secWait: number;
@@ -103,6 +112,10 @@ export function createSimulation(graph: SimGraph, seed = 1): Simulation {
       queueHead: 0,
       queueCount: 0,
       acc: 0,
+      downUntil: 0,
+      fullSince: null,
+      lastFullAt: -Infinity,
+      readsSeen: 0,
       secOwn: 0,
       secWait: 0,
       secDone: 0,
@@ -138,8 +151,23 @@ export function setNodeConfig(sim: Simulation, nodeId: string, config: NodeConfi
 
 const jitter = (sim: Simulation) => 0.8 + 0.4 * sim.rng();
 
+/**
+ * Quantizes a duration to whole ticks with stochastic rounding, so the
+ * expected duration equals the requested one (minimum one tick).
+ */
+function dur(sim: Simulation, ms: number): number {
+  const q = ms / TICK_MS;
+  const whole = Math.floor(q);
+  const n = whole + (sim.rng() < q - whole ? 1 : 0);
+  return Math.max(1, n) * TICK_MS;
+}
+const isDown = (sim: Simulation, node: NodeRt) => node.downUntil > sim.timeMs;
+
 function pickEdge(sim: Simulation, node: NodeRt, kinds: NodeConfig['kind'][]): SimEdge | null {
-  const candidates = node.out.filter((e) => kinds.includes(sim.nodes.get(e.to)!.config.kind));
+  const candidates = node.out.filter((e) => {
+    const target = sim.nodes.get(e.to)!;
+    return kinds.includes(target.config.kind) && !isDown(sim, target);
+  });
   if (candidates.length === 0) return null;
   const e = candidates[node.rr % candidates.length];
   node.rr++;
@@ -170,6 +198,7 @@ function removeJob(sim: Simulation, job: Job) {
 function startNext(sim: Simulation, node: NodeRt) {
   const cfg = node.config;
   if (cfg.kind !== 'server' && cfg.kind !== 'database') return;
+  if (isDown(sim, node)) return;
   while (node.inService.size < cfg.concurrency && node.queueCount > 0) {
     const job = node.queue[node.queueHead++];
     if (job.dead) continue;
@@ -185,12 +214,16 @@ function startNext(sim: Simulation, node: NodeRt) {
 function begin(sim: Simulation, job: Job) {
   const cfg = job.node.config;
   job.node.inService.add(job);
+  job.since = sim.timeMs;
   if (cfg.kind === 'server') {
     job.phase = 'A';
-    job.remaining = (cfg.serviceMs / 2) * jitter(sim);
+    job.remaining = dur(sim, (cfg.serviceMs / 2) * jitter(sim));
   } else if (cfg.kind === 'database') {
     job.phase = 'work';
-    job.remaining = (job.req.write ? cfg.writeServiceMs : cfg.serviceMs) * jitter(sim);
+    job.remaining = dur(sim, (job.req.write ? cfg.writeServiceMs : cfg.serviceMs) * jitter(sim));
+  } else if (cfg.kind === 'cache') {
+    job.phase = 'work';
+    job.remaining = dur(sim, cfg.serviceMs);
   }
 }
 
@@ -200,6 +233,35 @@ function dispatch(sim: Simulation, req: Req, edge: SimEdge, parent: Job | null) 
   sim.win.edgeFlow[edge.id] = (sim.win.edgeFlow[edge.id] ?? 0) + 1;
   node.secFlow++;
   const cfg = node.config;
+
+  if (isDown(sim, node)) {
+    fail(sim, req, 'rejected', edge.id);
+    return;
+  }
+
+  if (cfg.kind === 'loadBalancer') {
+    const next = pickEdge(sim, node, ['server']);
+    if (!next) fail(sim, req, 'rejected', edge.id);
+    else dispatch(sim, req, next, parent);
+    return;
+  }
+
+  if (cfg.kind === 'cache') {
+    if (!req.write) {
+      const hit = sim.rng() < hitRate(cfg.size, node.readsSeen);
+      node.readsSeen++;
+      if (hit) {
+        const job = newJob(req, node, edge.id, parent);
+        req.jobs.push(job);
+        begin(sim, job);
+        return;
+      }
+    }
+    const next = pickEdge(sim, node, ['database']);
+    if (!next) fail(sim, req, 'rejected', edge.id);
+    else dispatch(sim, req, next, parent);
+    return;
+  }
 
   if (cfg.kind === 'server' || cfg.kind === 'database') {
     const job: Job = {
@@ -212,6 +274,7 @@ function dispatch(sim: Simulation, req: Req, edge: SimEdge, parent: Job | null) 
       ownMs: 0,
       waitMs: 0,
       waitStart: 0,
+      since: 0,
       dead: false,
     };
     if (node.inService.size < cfg.concurrency) {
@@ -222,6 +285,7 @@ function dispatch(sim: Simulation, req: Req, edge: SimEdge, parent: Job | null) 
       node.queue.push(job);
       node.queueCount++;
     } else {
+      markFull(sim, node);
       fail(sim, req, 'rejected', edge.id);
     }
     return;
@@ -231,13 +295,54 @@ function dispatch(sim: Simulation, req: Req, edge: SimEdge, parent: Job | null) 
   fail(sim, req, 'rejected', edge.id);
 }
 
+function newJob(req: Req, node: NodeRt, edgeId: string, parent: Job | null): Job {
+  return { req, node, edgeId, parent, phase: 'queued', remaining: 0, ownMs: 0, waitMs: 0, waitStart: 0, since: 0, dead: false };
+}
+
+function crash(sim: Simulation, node: NodeRt, ms: number) {
+  node.downUntil = sim.timeMs + ms;
+  node.fullSince = null;
+  sim.anyDownEver = true;
+  const jobs = [...node.inService, ...node.queue.slice(node.queueHead)].filter((j) => !j.dead);
+  for (const job of jobs) fail(sim, job.req, 'rejected', job.edgeId);
+  node.inService.clear();
+  node.queue = [];
+  node.queueHead = 0;
+  node.queueCount = 0;
+}
+
+/** Puts a server or database into the down state, exactly like a real crash. */
+export function forceDown(sim: Simulation, nodeId: string, ms: number): void {
+  const node = sim.nodes.get(nodeId);
+  if (node) crash(sim, node, ms);
+}
+
+/** Gap allowed between "queue full" moments that still counts as one continuous overload. */
+const FULL_GAP_MS = 500;
+
+function markFull(sim: Simulation, node: NodeRt) {
+  node.lastFullAt = sim.timeMs;
+  if (node.fullSince === null) node.fullSince = sim.timeMs;
+}
+
+function checkCrash(sim: Simulation, node: NodeRt) {
+  const cfg = node.config;
+  if (cfg.kind !== 'server' && cfg.kind !== 'database') return;
+  if (isDown(sim, node)) return;
+  if (node.queueCount >= cfg.queueLimit) markFull(sim, node);
+  if (node.fullSince === null) return;
+  if (sim.timeMs - node.lastFullAt > FULL_GAP_MS) node.fullSince = null;
+  else if (sim.timeMs - node.fullSince >= CRASH_AFTER_MS) crash(sim, node, DOWNTIME_MS);
+}
+
 function resolve(sim: Simulation, req: Req, parent: Job | null) {
   if (req.done) return;
   if (parent) {
     parent.waitMs += sim.timeMs - parent.waitStart;
     parent.phase = 'B';
+    parent.since = sim.timeMs;
     const cfg = parent.node.config as { serviceMs: number };
-    parent.remaining = (cfg.serviceMs / 2) * jitter(sim);
+    parent.remaining = dur(sim, (cfg.serviceMs / 2) * jitter(sim));
     return;
   }
   req.done = true;
@@ -262,6 +367,7 @@ function finishJob(sim: Simulation, job: Job) {
 
 function advanceJob(sim: Simulation, job: Job) {
   if (job.dead || job.phase === 'wait' || job.phase === 'queued') return;
+  if (job.since === sim.timeMs) return;
   job.remaining -= TICK_MS;
   if (job.phase === 'A' || job.phase === 'B') job.ownMs += TICK_MS;
   if (job.remaining > 0) return;
@@ -303,6 +409,8 @@ function tick(sim: Simulation) {
     if (node.inService.size === 0) continue;
     for (const job of [...node.inService]) advanceJob(sim, job);
   }
+
+  for (const node of sim.nodes.values()) checkCrash(sim, node);
 
   // Timeouts: live requests are in birth order.
   while (sim.liveHead < sim.live.length) {
@@ -356,8 +464,19 @@ export function stepSimulation(sim: Simulation, durationMs: number): void {
   for (let i = 0; i < ticks; i++) tick(sim);
 }
 
-function nodeStats(node: NodeRt): NodeStats {
+function nodeStats(sim: Simulation, node: NodeRt): NodeStats {
   const cfg = node.config;
+  if (isDown(sim, node)) {
+    return {
+      status: 'down',
+      inService: 0,
+      queueLength: 0,
+      utilization: 0,
+      avgOwnMs: node.lastOwn,
+      avgWaitMs: node.lastWait,
+      downForMs: node.downUntil - sim.timeMs,
+    };
+  }
   if (cfg.kind === 'server' || cfg.kind === 'database') {
     const inService = node.inService.size;
     const queueLength = node.queueCount;
@@ -375,12 +494,13 @@ function nodeStats(node: NodeRt): NodeStats {
     utilization: 0,
     avgOwnMs: 0,
     avgWaitMs: 0,
+    ...(cfg.kind === 'cache' ? { hitRate: hitRate(cfg.size, node.readsSeen) } : {}),
   };
 }
 
 export function snapshot(sim: Simulation): SimSnapshot {
   const nodes: Record<string, NodeStats> = {};
-  for (const n of sim.nodes.values()) nodes[n.id] = nodeStats(n);
+  for (const n of sim.nodes.values()) nodes[n.id] = nodeStats(sim, n);
   return {
     timeMs: sim.timeMs,
     nodes,

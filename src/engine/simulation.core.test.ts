@@ -23,9 +23,11 @@ test('light load succeeds', () => {
 });
 
 test('overload builds queue and errors', () => {
-  const { snap } = run(basic(1000), 20_000);
-  expect(snap.nodes.n1.queueLength).toBeGreaterThan(0);
-  expect(snap.history.at(-1)!.errorRate).toBeGreaterThan(0.2);
+  const sim = createSimulation(basic(1000), 1);
+  stepSimulation(sim, 2_000);
+  expect(snapshot(sim).nodes.n1.queueLength).toBeGreaterThan(0);
+  stepSimulation(sim, 18_000);
+  expect(snapshot(sim).history.at(-1)!.errorRate).toBeGreaterThan(0.2);
 });
 
 test('slow database backs up server', () => {
@@ -53,7 +55,7 @@ test('users with no edge emits nothing', () => {
 test('requests time out when stuck', () => {
   const g = chain(
     cfg('users', { rps: 50 }),
-    cfg('server'),
+    cfg('server', { queueLimit: 1000 }),
     cfg('database', { concurrency: 1, serviceMs: 500, queueLimit: 1000 }),
   );
   const { snap } = run(g, 20_000);

@@ -28,7 +28,7 @@ export function defaultConfig(kind: NodeKind): NodeConfig {
     case 'loadBalancer':
       return { kind };
     case 'server':
-      return { kind, concurrency: 8, serviceMs: 20, queueLimit: 40 };
+      return { kind, concurrency: 10, serviceMs: 20, queueLimit: 40 };
     case 'database':
       return { kind, concurrency: 10, serviceMs: 10, writeServiceMs: 20, queueLimit: 100 };
     case 'cache':
