@@ -24,6 +24,12 @@ export const ui = {
   player_envelope: { en: 'Envelope', th: 'ซองจดหมาย' },
   player_step: { en: 'Step {n}', th: 'ขั้นที่ {n}' },
 
+  quiz_title: { en: 'Quick check', th: 'เช็กความเข้าใจ' },
+  quiz_correct: { en: 'Correct!', th: 'ถูกต้อง!' },
+  quiz_wrong: { en: 'Not quite.', th: 'ยังไม่ใช่นะ' },
+  quiz_continue: { en: 'Continue', th: 'ไปต่อ' },
+  quiz_progress: { en: 'Question {n} of {total}', th: 'ข้อ {n} จาก {total}' },
+
   warning_noUsers: {
     en: 'There are no Users yet. Add Users so traffic has somewhere to come from.',
     th: 'ยังไม่มีผู้ใช้ (Users) ลองเพิ่มผู้ใช้เพื่อให้มีคนเข้าเว็บ',
