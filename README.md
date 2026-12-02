@@ -1,4 +1,4 @@
-# Web Architecture Simulator
+# Stack Sandbox
 
 A browser-only, bilingual (English / Thai) teaching app for beginners:
 

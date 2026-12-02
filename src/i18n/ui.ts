@@ -2,7 +2,7 @@ import type { L10n } from './types';
 
 /** UI strings. Later tasks add keys here. */
 export const ui = {
-  appName: { en: 'Web Architecture Simulator', th: 'จำลองการทำงานของเว็บ' },
+  appName: { en: 'Stack Sandbox', th: 'Stack Sandbox' },
 
   station_browser: { en: 'Browser', th: 'เบราว์เซอร์ (Browser)' },
   station_controller: { en: 'Controller', th: 'ตัวรับเรื่อง (Controller)' },
@@ -206,7 +206,7 @@ export const ui = {
   },
   coach_reset: { en: 'Back to the welcome message', th: 'กลับไปข้อความต้อนรับ' },
 
-  home_welcomeLabel: { en: 'Web Architecture Simulator', th: 'จำลองการทำงานของเว็บ' },
+  home_welcomeLabel: { en: 'Stack Sandbox', th: 'Stack Sandbox' },
   home_headline: { en: 'Learn how websites work — by breaking one.', th: 'เรียนรู้ว่าเว็บทำงานยังไง ด้วยการลองทำให้มันพัง' },
   home_progress: { en: 'Your progress', th: 'ความคืบหน้า' },
   home_levelsDone: { en: '/{total} levels', th: '/{total} ด่าน' },

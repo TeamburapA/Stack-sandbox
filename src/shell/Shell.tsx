@@ -52,7 +52,7 @@ export function Shell({ crumbs, coach, active, children }: Props) {
     <div className="app" data-coach={coachOpen}>
       <nav className="rail" aria-label={t(ui.nav_main)} ref={railRef}>
         <SlideIndicator container={railRef} selector='[aria-current="page"]' activeKey={active} memoryKey="rail" className="rail-ind" />
-        <span className="rail-logo" aria-hidden>
+        <span className="rail-logo" aria-hidden title={t(ui.appName)}>
           <Icon name="network" size={18} />
         </span>
         <Link to="/" className="nav-item" aria-label={t(ui.nav_home)} title={t(ui.nav_home)} aria-current={active === 'home' ? 'page' : undefined}>
