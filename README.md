@@ -1,5 +1,7 @@
 # Stack Sandbox
 
+**Play it:** https://teamburapa.github.io/Stack-sandbox/
+
 A browser-only, bilingual (English / Thai) teaching app for beginners:
 
 - **Part 1 – Inside a server (MVC):** follow one request as an envelope travelling Browser → Controller → Model → Database → View, with the matching code highlighted.
@@ -21,6 +23,8 @@ npm test         # unit + UI tests (Vitest)
 npm run build    # static site in dist/ (hash routing, works on GitHub Pages)
 npm run preview  # serve the built site
 ```
+
+Every push to `main` is tested, built and published to GitHub Pages by `.github/workflows/deploy.yml`.
 
 ## Project structure
 
