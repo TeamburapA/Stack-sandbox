@@ -200,12 +200,24 @@ input[type='range'] {
   text-decoration: none;
 }
 
-.nav-item:hover:not([aria-disabled='true']) {
+.nav-item {
+  position: relative;
+  z-index: 1;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+.nav-item:hover:not([aria-disabled='true']):not([aria-current='page']) {
   background: var(--surface-muted);
   color: var(--text);
 }
 
-.nav-item[aria-current='page'],
+/* the active page's blue square is drawn by .rail-ind, which slides between items */
+.nav-item[aria-current='page'] {
+  color: var(--on-ink);
+}
+
 .nav-item[aria-pressed='true'] {
   background: var(--accent);
   color: var(--on-ink);
@@ -281,10 +293,52 @@ input[type='range'] {
   padding: 5px 8px;
 }
 
+.seg {
+  position: relative;
+}
+
+.seg button {
+  position: relative;
+  z-index: 1;
+  transition: color 200ms ease;
+}
+
+/* the white "selected" chip is drawn by .seg-ind, which slides between buttons */
 .seg button[aria-pressed='true'] {
-  background: var(--surface);
   color: var(--text);
+}
+
+/* ---------- sliding highlight (ui/SlideIndicator.tsx) ---------- */
+.slide-ind {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.slide-ind[data-animate='true'] {
+  transition:
+    transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    width 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.seg-ind {
+  border-radius: 8px;
+  background: var(--surface);
   box-shadow: 0 1px 3px rgb(18 20 40 / 10%);
+}
+
+.rail-ind {
+  border-radius: 11px;
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-ind[data-animate='true'] {
+    transition: none;
+  }
 }
 
 /* ---------- building blocks ---------- */

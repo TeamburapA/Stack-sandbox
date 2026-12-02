@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { CoachPanel } from '../coach/CoachPanel';
 import type { CoachTopic } from '../coach/types';
@@ -9,6 +9,7 @@ import { isSandboxUnlocked, nextRecommendedLevel } from '../progress/progress';
 import { useProgress } from '../progress/useProgress';
 import { useTheme } from '../theme/ThemeContext';
 import { Icon } from '../ui/Icon';
+import { SlideIndicator } from '../ui/SlideIndicator';
 import './shell.css';
 
 const WIDE = '(min-width: 1280px)';
@@ -45,10 +46,12 @@ export function Shell({ crumbs, coach, active, children }: Props) {
   const { progress } = useProgress();
   const sandboxOpen = isSandboxUnlocked(progress);
   const levelTarget = nextRecommendedLevel(progress) ?? 1;
+  const railRef = useRef<HTMLElement>(null);
 
   return (
     <div className="app" data-coach={coachOpen}>
-      <nav className="rail" aria-label={t(ui.nav_main)}>
+      <nav className="rail" aria-label={t(ui.nav_main)} ref={railRef}>
+        <SlideIndicator container={railRef} selector='[aria-current="page"]' activeKey={active} memoryKey="rail" className="rail-ind" />
         <span className="rail-logo" aria-hidden>
           <Icon name="network" size={18} />
         </span>
@@ -109,7 +112,7 @@ export function Shell({ crumbs, coach, active, children }: Props) {
           <LanguageToggle />
           <ThemeToggle />
         </div>
-        {children}
+        <div className="page-anim">{children}</div>
       </main>
 
       {coachOpen && (
@@ -130,8 +133,10 @@ function centerOf(el: Element) {
 function ThemeToggle() {
   const t = useT();
   const { theme, setTheme } = useTheme();
+  const ref = useRef<HTMLDivElement>(null);
   return (
-    <div className="seg seg-icons" role="group" aria-label={t(ui.theme_label)}>
+    <div className="seg seg-icons" role="group" aria-label={t(ui.theme_label)} ref={ref}>
+      <SlideIndicator container={ref} selector='[aria-pressed="true"]' activeKey={theme} memoryKey="theme" className="seg-ind" />
       <button type="button" aria-pressed={theme === 'light'} aria-label={t(ui.theme_light)} title={t(ui.theme_light)} onClick={(e) => setTheme('light', centerOf(e.currentTarget))}>
         <Icon name="sun" size={15} />
       </button>
