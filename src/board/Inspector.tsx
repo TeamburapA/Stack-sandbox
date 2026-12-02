@@ -2,7 +2,8 @@ import { MAX_RPS } from '../engine/defaults';
 import type { CacheSize, NodeConfig, TrafficPattern } from '../engine/types';
 import { useT } from '../i18n/LanguageContext';
 import { ui } from '../i18n/ui';
-import { ICON } from './icons';
+import { Icon } from '../ui/Icon';
+import { NODE_ICON } from './icons';
 import { InfoTip } from './InfoTip';
 
 export interface EditRules {
@@ -30,8 +31,11 @@ export function Inspector({ nodeId, config, locked, rules, onChange, onDelete }:
   if (!nodeId || !config) {
     return (
       <aside className="inspector">
-        <h3>{t(ui.inspector_title)}</h3>
-        <p className="muted">{t(ui.inspector_none)}</p>
+        <h3 className="card-label">
+          <Icon name="sliders" size={14} />
+          {t(ui.inspector_title)}
+        </h3>
+        <p className="muted small">{t(ui.inspector_none)}</p>
       </aside>
     );
   }
@@ -51,9 +55,12 @@ export function Inspector({ nodeId, config, locked, rules, onChange, onDelete }:
   return (
     <aside className="inspector">
       <h3>
-        <span aria-hidden>{ICON[kind]}</span> {t(ui[`node_${kind}`])}
+        <span className="icon-tile">
+          <Icon name={NODE_ICON[kind]} size={16} />
+        </span>
+        {t(ui[`node_${kind}`])}
       </h3>
-      <p className="muted">{t(ui[`nodeDesc_${kind}`])}</p>
+      <p className="muted small">{t(ui[`nodeDesc_${kind}`])}</p>
 
       {config.kind === 'users' && (
         <>
@@ -139,7 +146,8 @@ export function Inspector({ nodeId, config, locked, rules, onChange, onDelete }:
 
       {!anyEditable && kind !== 'loadBalancer' && <p className="muted small">{t(ui.inspector_readonly)}</p>}
       {!locked && (
-        <button type="button" className="danger" onClick={onDelete}>
+        <button type="button" className="pill pill-danger" onClick={onDelete}>
+          <Icon name="trash" size={14} />
           {t(ui.inspector_delete)}
         </button>
       )}

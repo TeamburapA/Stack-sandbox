@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { graphCost, validateGraph } from '../engine/graph';
 import type { NodeKind, SimGraph, SimSnapshot } from '../engine/types';
 import { useT } from '../i18n/LanguageContext';
 import { ui } from '../i18n/ui';
+import { Icon } from '../ui/Icon';
 import { Board, type BoardProps } from './Board';
+import { KpiRow } from './KpiRow';
 import { MetricsPanel } from './MetricsPanel';
 import { SimContext } from './SimContext';
 import type { Speed } from './useSimulation';
@@ -22,10 +24,19 @@ export interface SimulatorProps extends Omit<BoardProps, 'graph' | 'onGraphChang
   onSpeedChange(speed: Speed): void;
   onReset(): void;
   budget?: number;
+  /** Extra toolbar buttons, shown before Run (e.g. skip level). */
+  toolbarEnd?: ReactNode;
+  /** Cards shown between the toolbar and the live numbers (e.g. goal + health). */
+  top?: ReactNode;
 }
 
-/** Run controls + board + live numbers, sharing one snapshot. */
-export function Simulator({ snapshot, running, onRunningChange, speed, onSpeedChange, onReset, budget, ...board }: SimulatorProps) {
+function clock(ms: number) {
+  const s = Math.floor(ms / 1000);
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** Run controls, live numbers and the system map, sharing one snapshot. */
+export function Simulator({ snapshot, running, onRunningChange, speed, onSpeedChange, onReset, budget, toolbarEnd, top, ...board }: SimulatorProps) {
   const t = useT();
   const [zoomId, setZoomId] = useState<string | null>(null);
   const ctx = useMemo(() => ({ snapshot, openZoom: setZoomId }), [snapshot]);
@@ -36,23 +47,34 @@ export function Simulator({ snapshot, running, onRunningChange, speed, onSpeedCh
   return (
     <SimContext.Provider value={ctx}>
       <div className="simulator">
-        <div className="run-bar">
-          <button type="button" className="primary" onClick={() => onRunningChange(!running)}>
-            {running ? t(ui.run_pause) : t(ui.run_start)}
-          </button>
-          <button type="button" onClick={onReset}>
+        <div className="actions run-bar">
+          <button type="button" className="pill" onClick={onReset}>
+            <Icon name="reset" size={15} />
             {t(ui.run_reset)}
           </button>
-          <span className="run-speed" role="group" aria-label={t(ui.run_speed)}>
-            {t(ui.run_speed)}:
-            {SPEEDS.map((s) => (
-              <button key={s} type="button" aria-pressed={speed === s} onClick={() => onSpeedChange(s)}>
-                {s}x
-              </button>
-            ))}
+          <span className="run-speed">
+            <span className="muted small">{t(ui.run_speed)}</span>
+            <span className="seg" role="group" aria-label={t(ui.run_speed)}>
+              {SPEEDS.map((s) => (
+                <button key={s} type="button" aria-pressed={speed === s} onClick={() => onSpeedChange(s)}>
+                  {s}x
+                </button>
+              ))}
+            </span>
           </span>
-          <span className="run-time">{t(ui.run_time, { n: Math.floor(snapshot.timeMs / 1000) })}</span>
+          <span className="spacer" />
+          <span className="run-time" aria-label={t(ui.run_time, { n: Math.floor(snapshot.timeMs / 1000) })}>
+            <Icon name="timer" size={15} />
+            {clock(snapshot.timeMs)}
+          </span>
+          {toolbarEnd}
+          <button type="button" className="pill pill-primary" onClick={() => onRunningChange(!running)}>
+            <Icon name={running ? 'pause' : 'play'} size={15} />
+            {running ? t(ui.run_pause) : t(ui.run_start)}
+          </button>
         </div>
+        {top}
+        <KpiRow snapshot={snapshot} />
         <Board {...board} sidebar={<MetricsPanel snapshot={snapshot} warnings={warnings} cost={cost} budget={budget} />} />
       </div>
       {zoomNode && (

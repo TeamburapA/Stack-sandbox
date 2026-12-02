@@ -43,9 +43,10 @@ test('skip all lessons opens the sandbox and unlocks everything', async () => {
   await userEvent.click(screen.getByRole('button', { name: /skip all lessons/i }));
   expect(window.location.hash).toBe('#/sandbox');
   expect(screen.getByRole('button', { name: /run/i })).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('link', { name: /home|simulator/i }));
+  await userEvent.click(within(screen.getByRole('navigation', { name: /main menu/i })).getByRole('link', { name: /home/i }));
   for (let id = 1; id <= 7; id++) expect(screen.getByRole('link', { name: new RegExp(`level ${id}:`, 'i') })).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /sandbox/i })).toBeInTheDocument();
+  expect(within(screen.getByRole('main')).getByRole('link', { name: /sandbox/i })).toBeInTheDocument();
+  expect(within(screen.getByRole('navigation', { name: /main menu/i })).getByRole('link', { name: /sandbox/i })).toBeInTheDocument();
 });
 
 test('skip this level opens the next level and marks it skipped', async () => {
@@ -94,4 +95,26 @@ test('switching language keeps the board and simulation', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'TH' }));
   expect(container.querySelectorAll('.react-flow__node')).toHaveLength(4);
   expect(screen.getByRole('button', { name: /หยุด/ })).toBeInTheDocument();
+});
+
+test('the theme toggle switches to dark and remembers it', async () => {
+  open('#/');
+  await userEvent.click(screen.getByRole('button', { name: /dark theme/i }));
+  expect(document.documentElement.dataset.theme).toBe('dark');
+  expect(localStorage.getItem('uws.theme')).toBe('dark');
+  await userEvent.click(screen.getByRole('button', { name: /light theme/i }));
+  expect(document.documentElement.dataset.theme).toBe('light');
+});
+
+test('the coach answers a suggested question and finds others by search', async () => {
+  open('#/level/1');
+  await userEvent.click(screen.getByRole('button', { name: /coach panel/i }));
+  const coach = screen.getByRole('complementary', { name: /coach/i });
+  await userEvent.click(within(coach).getByRole('button', { name: /why doesn’t the controller get the data itself/i }));
+  expect(within(coach).getByText(/keeping jobs separate keeps code tidy/i)).toBeInTheDocument();
+  await userEvent.type(within(coach).getByRole('searchbox'), 'sql');
+  await userEvent.click(within(coach).getByRole('button', { name: /what is sql/i }));
+  expect(within(coach).getByText(/the language used to ask a database/i)).toBeInTheDocument();
+  await userEvent.click(within(coach).getByRole('button', { name: /close coach/i }));
+  expect(screen.queryByRole('complementary', { name: /coach/i })).toBeNull();
 });

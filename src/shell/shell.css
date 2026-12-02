@@ -1,0 +1,198 @@
+.crumb {
+  display: inline-flex;
+  gap: 8px;
+}
+
+/* ---------- coach panel ---------- */
+.coach {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: var(--coach-w);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  overflow-y: auto;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+}
+
+.coach-scrim {
+  display: none;
+}
+
+.coach-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.coach-head h2 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+
+.coach-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-faint);
+}
+
+.coach-icon-btn:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.coach-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.coach-bubble-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.coach-bubble {
+  max-width: 90%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.coach-answer {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.coach-answer > .icon {
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.coach-answer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.coach-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coach-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.coach-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coach-questions button {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  margin-left: -8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.coach-questions button:hover {
+  background: var(--accent-soft);
+}
+
+.coach-questions .icon {
+  margin-top: 3px;
+  color: var(--accent);
+}
+
+.coach-search {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.coach-search:focus-within {
+  border-color: var(--accent);
+}
+
+.coach-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-faint);
+}
+
+.coach-search .coach-search-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.coach-search-field input::placeholder {
+  color: var(--text-faint);
+}
+
+.coach-note {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* Narrower screens: the coach slides over the page instead of taking a column. */
+@media (max-width: 1279px) {
+  .coach {
+    position: fixed;
+    z-index: 40;
+    right: 0;
+    top: 0;
+    max-width: 92vw;
+    box-shadow: var(--shadow-pop);
+  }
+  .coach-scrim {
+    display: block;
+    position: fixed;
+    z-index: 39;
+    inset: 0;
+    background: rgb(10 12 20 / 35%);
+  }
+}

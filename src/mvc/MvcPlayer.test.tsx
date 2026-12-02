@@ -50,13 +50,16 @@ test('next and back move between steps', async () => {
   expect(screen.getByText('Step one')).toBeInTheDocument();
 });
 
-test('show code highlights the current line', async () => {
+test('code is shown by default, highlights the current line and can be hidden', async () => {
   render(<Harness />);
   await next();
-  await userEvent.click(screen.getByRole('button', { name: /show code/i }));
   const line = screen.getByText('app.get("/products/:id", show)').closest('[data-line]')!;
   expect(line).toHaveAttribute('data-active', 'true');
   expect(screen.getByText(/route/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: /hide code/i }));
+  expect(screen.queryByText('app.get("/products/:id", show)')).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: /show code/i }));
+  expect(screen.getByText('app.get("/products/:id", show)')).toBeInTheDocument();
 });
 
 test('branch input picks the found or not-found path', async () => {

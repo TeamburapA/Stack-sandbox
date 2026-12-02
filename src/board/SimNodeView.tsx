@@ -1,8 +1,9 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { useT } from '../i18n/LanguageContext';
 import { ui } from '../i18n/ui';
+import { Icon } from '../ui/Icon';
 import { useSimContext } from './SimContext';
-import { ICON, STATUS_MARK } from './icons';
+import { NODE_ICON, STATUS_MARK } from './icons';
 import type { SimFlowNode } from './convert';
 
 export function SimNodeView({ id, data, selected }: NodeProps<SimFlowNode>) {
@@ -25,8 +26,8 @@ export function SimNodeView({ id, data, selected }: NodeProps<SimFlowNode>) {
     <div className={`sim-node sim-node-${kind}`} data-status={status} data-selected={selected} title={locked ? t(ui.node_locked) : undefined}>
       {kind !== 'users' && <Handle type="target" position={Position.Left} />}
       <div className="sim-node-head">
-        <span className="sim-node-icon" aria-hidden>
-          {ICON[kind]}
+        <span className="sim-node-icon">
+          <Icon name={NODE_ICON[kind]} size={16} />
         </span>
         <div className="sim-node-names">
           <strong>{t(ui[`node_${kind}`])}</strong>
@@ -34,17 +35,20 @@ export function SimNodeView({ id, data, selected }: NodeProps<SimFlowNode>) {
         </div>
         {locked && (
           <span className="sim-node-lock" aria-label={t(ui.node_locked)}>
-            🔒
+            <Icon name="lock" size={12} />
           </span>
         )}
       </div>
       <div className="sim-node-status">
-        <span aria-hidden>{STATUS_MARK[status]}</span> {t(ui[`status_${status}`])}
-        {status === 'down' && stats?.downForMs !== undefined && (
-          <span className="sim-node-boom"> 💥 {t(ui.node_restart, { n: Math.ceil(stats.downForMs / 1000) })}</span>
-        )}
+        <span className="sim-node-mark" aria-hidden>
+          {STATUS_MARK[status]}
+        </span>
+        <span className="sim-node-state">{t(ui[`status_${status}`])}</span>
         {detail && <span className="sim-node-detail">{detail}</span>}
       </div>
+      {status === 'down' && stats?.downForMs !== undefined && (
+        <div className="sim-node-boom">💥 {t(ui.node_restart, { n: Math.ceil(stats.downForMs / 1000) })}</div>
+      )}
       {hasQueue && (
         <div className="sim-node-queue" aria-label={t(ui.node_queue, { n: stats?.queueLength ?? 0, max: config.queueLimit })}>
           <div className="sim-node-queue-bar">

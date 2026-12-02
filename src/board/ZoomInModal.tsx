@@ -5,6 +5,7 @@ import { MvcPlayer } from '../mvc/MvcPlayer';
 import { createPlayer } from '../mvc/player';
 import { level1 } from '../levels/data/level1';
 import { useSimContext } from './SimContext';
+import { Icon } from '../ui/Icon';
 
 /** Looks inside one server: the MVC trip on a loop plus where its time goes right now. */
 export function ZoomInModal({ nodeId, name, onClose }: { nodeId: string; name: string; onClose(): void }) {
@@ -27,12 +28,12 @@ export function ZoomInModal({ nodeId, name, onClose }: { nodeId: string; name: s
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={t(ui.zoom_title, { name })} onClick={(e) => e.stopPropagation()}>
         <header className="modal-head">
-          <h3>🔍 {t(ui.zoom_title, { name })}</h3>
-          <button type="button" onClick={onClose} aria-label={t(ui.zoom_close)}>
-            ✕
+          <h3>{t(ui.zoom_title, { name })}</h3>
+          <button type="button" className="coach-icon-btn" onClick={onClose} aria-label={t(ui.zoom_close)}>
+            <Icon name="x" size={16} />
           </button>
         </header>
-        <p className="muted">{t(ui.zoom_explain)}</p>
+        <p className="muted small">{t(ui.zoom_explain)}</p>
         <MvcPlayer scenario={level1.scenario} state={player} onChange={setPlayer} autoPlay loop compact />
         {total > 0 ? (
           <div className="time-split">

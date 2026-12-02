@@ -1,11 +1,12 @@
 import type { NodeKind } from '../engine/types';
+import type { IconName } from '../ui/Icon';
 
-export const ICON: Record<NodeKind, string> = {
-  users: '👥',
-  loadBalancer: '🔀',
-  server: '🖥️',
-  cache: '⚡',
-  database: '🗄️',
+export const NODE_ICON: Record<NodeKind, IconName> = {
+  users: 'users',
+  loadBalancer: 'network',
+  server: 'server',
+  cache: 'zap',
+  database: 'database',
 };
 
 /** Shape marker per status so colour is never the only signal. */

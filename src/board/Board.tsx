@@ -23,6 +23,8 @@ import { DRAG_MIME, Palette } from './Palette';
 import { useSimContext } from './SimContext';
 import { SimNodeView } from './SimNodeView';
 import { nextSelectedEdge } from './selection';
+import { useTheme } from '../theme/ThemeContext';
+import { Icon } from '../ui/Icon';
 
 const nodeTypes = { sim: SimNodeView };
 const edgeTypes = { flow: FlowEdge };
@@ -52,6 +54,7 @@ export function Board(props: BoardProps) {
 
 function BoardInner({ graph, onGraphChange, initialPositions, lockedNodeIds, paletteKinds, remaining, rules, showCost, sidebar }: BoardProps) {
   const t = useT();
+  const { theme } = useTheme();
   const { openZoom } = useSimContext();
   const { screenToFlowPosition } = useReactFlow();
   const wrapper = useRef<HTMLDivElement>(null);
@@ -172,56 +175,66 @@ function BoardInner({ graph, onGraphChange, initialPositions, lockedNodeIds, pal
   };
 
   return (
-    <div className="board">
-      <Palette kinds={paletteKinds} remaining={remaining} showCost={showCost} onAdd={(k) => addNode(k)} />
-      <div
-        className="board-canvas"
-        ref={wrapper}
-        onDragOver={(e) => {
-          e.preventDefault();
-          e.dataTransfer.dropEffect = 'move';
-        }}
-        onDrop={onDrop}
-      >
-        <ReactFlow
-          nodes={rfNodes}
-          edges={rfEdges}
-          nodeTypes={nodeTypes}
-          edgeTypes={edgeTypes}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onConnect={onConnect}
-          isValidConnection={isValidConnection}
-          onNodeClick={(_, n) => setSelectedNode(n.id)}
-          onNodeDoubleClick={(_, n) => kindOf(n.id) === 'server' && openZoom(n.id)}
-          onPaneClick={() => {
-            setSelectedNode(null);
-            setSelectedEdge(null);
-          }}
-          deleteKeyCode={DELETE_KEYS}
-          forceColorMode="light"
-          fitView
-          fitViewOptions={{ padding: 0.2 }}
-          minZoom={0.3}
-          maxZoom={1.5}
-          proOptions={{ hideAttribution: true }}
-        >
-          <Background gap={24} size={1} />
-          <Controls showInteractive={false} />
-        </ReactFlow>
+    <section className="card board" aria-label={t(ui.map_title)}>
+      <div className="card-head board-head">
+        <span className="card-label">
+          <Icon name="network" size={14} />
+          {t(ui.map_title)}
+        </span>
+        <span className="faint small">{t(ui.legend_dots)}</span>
+        <span className="spacer" />
+        <Palette kinds={paletteKinds} remaining={remaining} showCost={showCost} onAdd={(k) => addNode(k)} />
       </div>
-      <div className="board-side">
-        <Inspector
-          nodeId={selected?.id ?? null}
-          config={selected?.config ?? null}
-          locked={selected ? locked.has(selected.id) : false}
-          rules={rules}
-          onChange={changeConfig}
-          onDelete={() => selected && removeNodes([selected.id])}
-        />
-        {sidebar}
+      <div className="board-body">
+        <div
+          className="board-canvas"
+          ref={wrapper}
+          onDragOver={(e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+          }}
+          onDrop={onDrop}
+        >
+          <ReactFlow
+            nodes={rfNodes}
+            edges={rfEdges}
+            nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            onConnect={onConnect}
+            isValidConnection={isValidConnection}
+            onNodeClick={(_, n) => setSelectedNode(n.id)}
+            onNodeDoubleClick={(_, n) => kindOf(n.id) === 'server' && openZoom(n.id)}
+            onPaneClick={() => {
+              setSelectedNode(null);
+              setSelectedEdge(null);
+            }}
+            deleteKeyCode={DELETE_KEYS}
+            forceColorMode={theme}
+            fitView
+            fitViewOptions={{ padding: 0.2 }}
+            minZoom={0.3}
+            maxZoom={1.5}
+            proOptions={{ hideAttribution: true }}
+          >
+            <Background gap={24} size={1.2} color="var(--map-grid)" />
+            <Controls showInteractive={false} />
+          </ReactFlow>
+        </div>
+        <div className="board-side">
+          <Inspector
+            nodeId={selected?.id ?? null}
+            config={selected?.config ?? null}
+            locked={selected ? locked.has(selected.id) : false}
+            rules={rules}
+            onChange={changeConfig}
+            onDelete={() => selected && removeNodes([selected.id])}
+          />
+          {sidebar}
+        </div>
       </div>
       <span className="sr-only">{t(ui.palette_hint)}</span>
-    </div>
+    </section>
   );
 }

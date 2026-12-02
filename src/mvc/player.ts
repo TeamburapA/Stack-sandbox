@@ -49,3 +49,19 @@ export function submitInput(p: PlayerState, s: MvcScenario, value: string): Play
 export function renderText(text: string, input?: string): string {
   return input === undefined ? text : text.split('{id}').join(input);
 }
+
+/** How many steps this trip will have in total, assuming the rest follows the normal path. */
+export function expectedLength(p: PlayerState, s: MvcScenario): number {
+  let count = p.path.length;
+  let step = currentStep(p, s);
+  const seen = new Set(p.path);
+  while (!step.end) {
+    const nextId =
+      s.branch && s.branch.afterStep === step.id ? s.branch.foundStep : (step.next ?? s.steps[s.steps.indexOf(step) + 1]?.id);
+    if (!nextId || seen.has(nextId)) break;
+    seen.add(nextId);
+    step = stepById(s, nextId);
+    count++;
+  }
+  return count;
+}

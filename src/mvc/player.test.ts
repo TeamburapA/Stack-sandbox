@@ -1,4 +1,4 @@
-import { back, createPlayer, currentStep, isFinished, next, renderText, submitInput } from './player';
+import { back, createPlayer, currentStep, expectedLength, isFinished, next, renderText, submitInput } from './player';
 import type { MvcScenario, MvcStep } from './types';
 
 const t = (s: string) => ({ en: s, th: `th-${s}` });
@@ -96,4 +96,13 @@ test('submitInput is ignored unless awaiting input', () => {
 test('renderText fills {id}', () => {
   expect(renderText('GET /products/{id}', '7')).toBe('GET /products/7');
   expect(renderText('GET /products/{id}')).toBe('GET /products/{id}');
+});
+
+test('expectedLength counts the remaining normal path', () => {
+  expect(expectedLength(createPlayer(linear), linear)).toBe(3);
+  const p = createPlayer(branching);
+  expect(expectedLength(p, branching)).toBe(4);
+  const missing = submitInput(next(next(p, branching), branching), branching, '99');
+  expect(currentStep(missing, branching).id).toBe('missing');
+  expect(expectedLength(missing, branching)).toBe(4);
 });

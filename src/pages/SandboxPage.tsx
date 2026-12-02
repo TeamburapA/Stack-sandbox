@@ -8,6 +8,7 @@ import { useT } from '../i18n/LanguageContext';
 import { ui } from '../i18n/ui';
 import { isSandboxUnlocked } from '../progress/progress';
 import { useProgress } from '../progress/useProgress';
+import { Shell } from '../shell/Shell';
 import './pages.css';
 
 const START: SimGraph = {
@@ -21,7 +22,7 @@ const START: SimGraph = {
     { id: 'server-db', from: 'server', to: 'db' },
   ],
 };
-const POSITIONS = { users: { x: 0, y: 160 }, server: { x: 480, y: 160 }, db: { x: 960, y: 160 } };
+const POSITIONS = { users: { x: 0, y: 160 }, server: { x: 300, y: 160 }, db: { x: 600, y: 160 } };
 const KINDS: NodeKind[] = ['users', 'loadBalancer', 'server', 'cache', 'database'];
 
 export function SandboxPage() {
@@ -37,9 +38,11 @@ function Sandbox() {
   const [speed, setSpeed] = useState<Speed>(1);
   const sim = useSimulation(graph, { running, speed });
   return (
-    <main className="page sandbox">
-      <h1>🧪 {t(ui.sandbox_title)}</h1>
-      <p className="level-intro">{t(ui.sandbox_intro)}</p>
+    <Shell crumbs={[{ label: t(ui.nav_home), to: '/' }, { label: t(ui.sandbox_title) }]} coach="sandbox" active="sandbox">
+      <header className="level-head">
+        <h1>{t(ui.sandbox_title)}</h1>
+        <p className="level-intro">{t(ui.sandbox_intro)}</p>
+      </header>
       <Simulator
         graph={graph}
         onGraphChange={setGraph}
@@ -55,6 +58,6 @@ function Sandbox() {
         onSpeedChange={setSpeed}
         onReset={sim.reset}
       />
-    </main>
+    </Shell>
   );
 }

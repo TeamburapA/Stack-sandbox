@@ -46,7 +46,7 @@ export function Quiz({ questions, onDone }: { questions: QuizQuestion[]; onDone:
         <div className="quiz-feedback" data-correct={correct}>
           <strong>{correct ? `✓ ${t(ui.quiz_correct)}` : `✗ ${t(ui.quiz_wrong)}`}</strong>
           <p>{t(q.explanation)}</p>
-          <button type="button" className="primary" onClick={advance}>
+          <button type="button" className="pill pill-primary" onClick={advance}>
             {t(ui.quiz_continue)}
           </button>
         </div>

@@ -1,118 +1,288 @@
 .mvc-player {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
+}
+
+.step-count {
+  font-weight: 500;
+  font-size: 13px;
+  margin-left: 4px;
+}
+
+.journey-progress {
+  display: flex;
+  gap: 6px;
+}
+
+.journey-progress span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent-bar);
+  transition: background 0.3s;
+}
+
+.journey-progress span[data-done='true'] {
+  background: var(--accent);
 }
 
 .mvc-track {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-  padding-bottom: 72px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .mvc-station {
-  border: 2px solid var(--line, #d7dce5);
-  border-radius: 12px;
-  padding: 10px 8px;
-  text-align: center;
-  background: var(--card, #fff);
-  transition: border-color 0.3s, background 0.3s;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition:
+    border-color 0.3s,
+    background 0.3s;
 }
 
 .mvc-station[data-active='true'] {
-  border-color: var(--accent, #3b6ef5);
-  background: var(--accent-soft, #eef3ff);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 0.5px var(--accent);
+  background: var(--accent-soft);
+}
+
+.mvc-station-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.mvc-station-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.mvc-station[data-visited='true'] .mvc-station-icon {
+  color: var(--accent);
+}
+
+.mvc-station[data-active='true'] .mvc-station-icon {
+  background: var(--accent);
+  color: #fff;
+}
+
+.mvc-station-check {
+  color: var(--ok);
 }
 
 .mvc-station-name {
+  font-size: 15px;
   font-weight: 600;
+  line-height: 20px;
 }
 
 .mvc-station-hint {
-  font-size: 0.8rem;
-  color: var(--muted, #667085);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.mvc-envelope-lane {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 52px;
 }
 
 .mvc-envelope {
   position: absolute;
-  bottom: 8px;
-  left: calc(var(--pos) * (100% + 8px) / 5);
-  width: calc((100% - 32px) / 5);
+  top: 0;
+  left: calc(var(--pos) * (100% + 12px) / 5);
+  width: calc((100% - 48px) / 5);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 6px;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 12px;
   border-radius: 10px;
-  background: #fff8e1;
-  border: 1px solid #f0d58a;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
+  background: var(--ink);
+  color: var(--on-ink);
   transition: left 0.6s ease;
-  font-size: 0.78rem;
-  word-break: break-word;
-  text-align: center;
+  font-size: 12px;
+  min-width: 0;
 }
 
-.mvc-envelope-icon {
-  font-size: 1.2rem;
+.mvc-envelope code {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 15px;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.mvc-bubble {
-  border-radius: 14px;
-  padding: 12px 16px;
-  background: var(--card, #fff);
-  border: 1px solid var(--line, #d7dce5);
+.mvc-row {
+  align-items: stretch;
 }
 
-.mvc-bubble p {
-  margin: 4px 0 0;
-  line-height: 1.6;
+.explain-card {
+  flex: 1;
 }
 
-.mvc-step-no {
-  font-size: 0.8rem;
-  color: var(--muted, #667085);
+.mvc-explain {
+  font-size: 16px;
+  line-height: 26px;
 }
 
-.mvc-controls,
+.explain-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .mvc-input {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
   align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  font-weight: 500;
 }
 
-.mvc-code-toggle {
-  margin-left: auto;
+.mvc-input input {
+  width: 90px;
+}
+
+/* the code card stays dark in both themes */
+.code-card {
+  flex: none;
+  width: min(470px, 45%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  background: #161a26;
+  color: #e3e7f2;
+  min-width: 0;
+}
+
+[data-theme='dark'] .code-card {
+  border: 1px solid var(--border);
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #8a93ad;
+}
+
+.code-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.code-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.code-dots i:nth-child(2) {
+  background: #febc2e;
+}
+.code-dots i:nth-child(3) {
+  background: #28c840;
 }
 
 .mvc-code {
-  max-height: 300px;
-  overflow-y: auto;
+  position: relative;
+  flex: 1;
+  max-height: 340px;
   margin: 0;
-  padding: 12px;
-  border-radius: 10px;
-  background: #1e2330;
-  color: #dfe3ec;
-  font-size: 0.85rem;
-  overflow-x: auto;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 20px;
 }
 
 .mvc-code div {
+  display: flex;
+  gap: 12px;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  white-space: pre;
 }
 
 .mvc-code div[data-active='true'] {
-  background: #3b4a7a;
-  outline: 1px solid #7d95e8;
+  background: #2d3a73;
+  border-color: #7d8cf0;
+}
+
+.code-no {
+  flex: none;
+  width: 2ch;
+  text-align: right;
+  color: #4b5270;
 }
 
 .mvc-code-comment {
-  color: #8fd19e;
+  color: #7fd19a;
 }
 
-.mvc-compact .mvc-track {
-  padding-bottom: 64px;
+.code-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  font-size: 12px;
+  color: #b9c2ff;
+}
+
+.mvc-compact .mvc-envelope-lane {
+  height: 52px;
+}
+
+@media (max-width: 1100px) {
+  .mvc-row {
+    flex-direction: column;
+  }
+  .code-card {
+    width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  .mvc-track {
+    gap: 6px;
+  }
+  .mvc-station {
+    padding: 8px;
+  }
+  .mvc-station-hint {
+    display: none;
+  }
+  .mvc-station-name {
+    font-size: 12px;
+  }
+  .mvc-envelope {
+    width: auto;
+    max-width: 60%;
+    left: 0;
+  }
 }
