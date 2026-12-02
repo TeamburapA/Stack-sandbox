@@ -22,6 +22,7 @@ import { Inspector, type EditRules } from './Inspector';
 import { DRAG_MIME, Palette } from './Palette';
 import { useSimContext } from './SimContext';
 import { SimNodeView } from './SimNodeView';
+import { nextSelectedEdge } from './selection';
 
 const nodeTypes = { sim: SimNodeView };
 const edgeTypes = { flow: FlowEdge };
@@ -106,7 +107,8 @@ function BoardInner({ graph, onGraphChange, initialPositions, lockedNodeIds, pal
   const onEdgesChange = useCallback(
     (changes: EdgeChangeset<Edge>) => {
       const removed = new Set(changes.getByType('remove').map((c) => c.id));
-      for (const c of changes.getByType('select')) setSelectedEdge(c.selected ? c.id : null);
+      const selects = changes.getByType('select');
+      if (selects.length) setSelectedEdge((cur) => nextSelectedEdge(cur, selects));
       if (removed.size) onGraphChange({ ...graph, edges: graph.edges.filter((e) => !removed.has(e.id)) });
     },
     [graph, onGraphChange],

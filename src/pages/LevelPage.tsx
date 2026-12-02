@@ -113,6 +113,8 @@ function LoadLevelView({ level, onFinished }: { level: LoadLevel; onFinished(): 
     setPassed(true);
     setRunning(false);
   }
+  // A failed attempt pauses until the player changes something or resets.
+  if (result.failed && !passed && running) setRunning(false);
 
   const paletteKinds = Object.keys(level.palette) as NodeKind[];
   const remaining = useMemo(() => {

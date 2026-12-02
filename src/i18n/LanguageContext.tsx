@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { LANGS, type L10n, type Lang } from './types';
+import { safeLocalStorage } from '../storage';
 
 const STORAGE_KEY = 'uws.lang';
 
@@ -20,7 +21,7 @@ function readLang(storage: Storage | undefined): Lang {
 }
 
 export function LanguageProvider({ children, storage }: { children: ReactNode; storage?: Storage }) {
-  const store = storage ?? (typeof localStorage !== 'undefined' ? localStorage : undefined);
+  const store = storage ?? safeLocalStorage();
   const [lang, setLangState] = useState<Lang>(() => readLang(store));
 
   const setLang = useCallback(

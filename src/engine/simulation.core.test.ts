@@ -52,6 +52,13 @@ test('users node shows ok while sending traffic', () => {
   expect(snap.nodes.n0.status).toBe('ok');
 });
 
+test('an idle server with queue size 0 never crashes', () => {
+  const g = chain(cfg('users', { rps: 0 }), cfg('server', { queueLimit: 0 }), cfg('database'));
+  const { snap } = run(g, 15_000);
+  expect(snap.anyDownEver).toBe(false);
+  expect(snap.nodes.n1.status).toBe('idle');
+});
+
 test('users with no edge emits nothing', () => {
   const { snap } = run(chain(cfg('users', { rps: 50 })), 3_000);
   expect(snap.history.every((s) => s.arrived === 0)).toBe(true);

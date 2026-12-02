@@ -329,7 +329,7 @@ function checkCrash(sim: Simulation, node: NodeRt) {
   const cfg = node.config;
   if (cfg.kind !== 'server' && cfg.kind !== 'database') return;
   if (isDown(sim, node)) return;
-  if (node.queueCount >= cfg.queueLimit) markFull(sim, node);
+  if (cfg.queueLimit > 0 && node.queueCount >= cfg.queueLimit) markFull(sim, node);
   if (node.fullSince === null) return;
   if (sim.timeMs - node.lastFullAt > FULL_GAP_MS) node.fullSince = null;
   else if (sim.timeMs - node.fullSince >= CRASH_AFTER_MS) crash(sim, node, DOWNTIME_MS);
@@ -373,7 +373,8 @@ function advanceJob(sim: Simulation, job: Job) {
   if (job.remaining > 0) return;
 
   if (job.phase === 'A') {
-    const edge = pickEdge(sim, job.node, ['cache', 'database']);
+    // Prefer a cache when one is connected; otherwise go straight to the database.
+    const edge = pickEdge(sim, job.node, ['cache']) ?? pickEdge(sim, job.node, ['database']);
     if (!edge) {
       fail(sim, job.req, 'rejected', job.edgeId);
       return;
@@ -483,7 +484,7 @@ function nodeStats(sim: Simulation, node: NodeRt): NodeStats {
     const queueLength = node.queueCount;
     const utilization = inService / cfg.concurrency;
     let status: NodeStatus = 'idle';
-    if (queueLength >= 0.5 * cfg.queueLimit) status = 'overloaded';
+    if (cfg.queueLimit > 0 && queueLength >= 0.5 * cfg.queueLimit) status = 'overloaded';
     else if (utilization >= 0.7 || queueLength > 0) status = 'busy';
     else if (inService > 0) status = 'ok';
     return { status, inService, queueLength, utilization, avgOwnMs: node.lastOwn, avgWaitMs: node.lastWait };

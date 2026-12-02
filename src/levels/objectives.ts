@@ -37,10 +37,13 @@ function evaluate(o: Objective, snap: SimSnapshot): Omit<ObjectiveResult, 'overB
       const errors = inWindow.reduce((a, s) => a + s.rejected + s.timedOut, 0);
       const errorRate = errors / Math.max(1, finished);
       const done = snap.timeMs >= o.toS * 1000;
-      const ok = errorRate <= o.maxErrorRate;
+      // Every second of the window must still be in history; once it scrolls
+      // out we can no longer prove the attempt survived, so it stays failed.
+      const complete = inWindow.length === o.toS - o.fromS;
+      const passed = done && complete && errorRate <= o.maxErrorRate;
       return {
-        passed: done && ok,
-        failed: done && !ok,
+        passed,
+        failed: done && !passed,
         progress: Math.min(1, snap.timeMs / (o.toS * 1000)),
       };
     }

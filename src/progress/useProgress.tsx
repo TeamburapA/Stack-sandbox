@@ -8,6 +8,7 @@ import {
   skipAll,
   type ProgressState,
 } from './progress';
+import { safeLocalStorage } from '../storage';
 
 interface ProgressContextValue {
   progress: ProgressState;
@@ -19,7 +20,7 @@ interface ProgressContextValue {
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 export function ProgressProvider({ children, storage }: { children: ReactNode; storage?: Storage }) {
-  const store = storage ?? (typeof localStorage !== 'undefined' ? localStorage : undefined);
+  const store = storage ?? safeLocalStorage();
   const [progress, setProgress] = useState<ProgressState>(() => (store ? loadProgress(store) : emptyProgress()));
 
   const update = useCallback(

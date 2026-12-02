@@ -60,6 +60,13 @@ describe('surviveWindow', () => {
   test('passes when errors stay low through the window', () => {
     expect(evaluateObjective(o, snap(run(0.05)), 0).passed).toBe(true);
   });
+  test('stays failed after the window scrolls out of history', () => {
+    // Only seconds 26..85 remain in the 60-sample history.
+    const late = Array.from({ length: 60 }, (_, i) => sample(i + 26, 1000, 0));
+    const r = evaluateObjective(o, snap(late), 0);
+    expect(r.passed).toBe(false);
+    expect(r.failed).toBe(true);
+  });
   test('fails when the window had too many errors', () => {
     const r = evaluateObjective(o, snap(run(0.9)), 0);
     expect(r.passed).toBe(false);

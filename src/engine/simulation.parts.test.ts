@@ -64,6 +64,28 @@ test('cache warms up', () => {
   expect(late).toBeGreaterThan(0.8);
 });
 
+test('a server connected to both cache and database reads through the cache', () => {
+  const g: SimGraph = {
+    nodes: [
+      { id: 'users', config: cfg('users', { rps: 100, readRatio: 1 }) },
+      { id: 's0', config: cfg('server') },
+      { id: 'cache', config: cfg('cache', { size: 'large' }) },
+      { id: 'db', config: cfg('database') },
+    ],
+    edges: [
+      { id: 'u-s', from: 'users', to: 's0' },
+      { id: 's-c', from: 's0', to: 'cache' },
+      { id: 's-db', from: 's0', to: 'db' },
+      { id: 'c-db', from: 'cache', to: 'db' },
+    ],
+  };
+  const sim = createSimulation(g, 1);
+  stepSimulation(sim, 10_000);
+  const snap = snapshot(sim);
+  expect(snap.edgeRps['s-db'] ?? 0).toBe(0);
+  expect(snap.edgeRps['s-c']).toBeGreaterThan(90);
+});
+
 test('writes bypass the cache', () => {
   const sim = createSimulation(cluster(2, 100, { cache: 'large', readRatio: 0 }), 1);
   stepSimulation(sim, 10_000);
