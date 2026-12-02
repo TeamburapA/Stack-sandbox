@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { graphCost, validateGraph } from '../engine/graph';
 import type { NodeKind, SimGraph, SimSnapshot } from '../engine/types';
 import { useT } from '../i18n/LanguageContext';
@@ -40,7 +40,6 @@ function clock(ms: number) {
 export function Simulator({ snapshot, running, onRunningChange, speed, onSpeedChange, onReset, budget, toolbarEnd, top, ...board }: SimulatorProps) {
   const t = useT();
   const [zoomId, setZoomId] = useState<string | null>(null);
-  const speedRef = useRef<HTMLSpanElement>(null);
   const ctx = useMemo(() => ({ snapshot, openZoom: setZoomId }), [snapshot]);
   const warnings = useMemo(() => validateGraph(board.graph), [board.graph]);
   const cost = graphCost(board.graph);
@@ -56,8 +55,8 @@ export function Simulator({ snapshot, running, onRunningChange, speed, onSpeedCh
           </button>
           <span className="run-speed">
             <span className="muted small">{t(ui.run_speed)}</span>
-            <span className="seg" role="group" aria-label={t(ui.run_speed)} ref={speedRef}>
-              <SlideIndicator container={speedRef} selector='[aria-pressed="true"]' activeKey={String(speed)} className="seg-ind" />
+            <span className="seg" role="group" aria-label={t(ui.run_speed)}>
+              <SlideIndicator selector='[aria-pressed="true"]' activeKey={String(speed)} className="seg-ind" />
               {SPEEDS.map((s) => (
                 <button key={s} type="button" aria-pressed={speed === s} onClick={() => onSpeedChange(s)}>
                   {s}x
